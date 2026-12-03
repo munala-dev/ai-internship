@@ -58,3 +58,21 @@ print("\nAccuracy:", round(accuracy, 3))
 # 9. Classification report: precision, recall, F1 for each class
 print("\nClassification Report:")
 print(classification_report(y_test, y_pred, zero_division=0))
+
+
+# ---------- PREDICTION ----------
+print("\n--- Sentiment Prediction ---")
+
+# 10. Ask the user to type a sentence
+user_sentence = input("Enter your sentence: ")
+
+# 11. Clean it with the SAME function used for training
+clean_sentence = preprocess_text(user_sentence)
+
+# 12. Convert to numbers with the SAME vectorizer (transform only, never fit again)
+sentence_tfidf = vectorizer.transform([clean_sentence])
+
+# 13. Predict. The result is a list, so we take the first item [0]
+prediction = model.predict(sentence_tfidf)[0]
+
+print("Predicted Sentiment:", prediction)
