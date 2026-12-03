@@ -41,21 +41,48 @@ def predict_file():
     for index, row in df.iterrows():
         print(f"{row['predicted_sentiment']:<10} | {row['text']}")
 
+def export_results():
+    """Predict every sentence in a CSV file and save the results to a new CSV."""
+    filename = input("Enter CSV file name (press Enter for new_sentences.csv): ")
+    if filename.strip() == "":
+        filename = "new_sentences.csv"
+
+    # Try to read the file; show a friendly message if it doesn't exist
+    try:
+        df = pd.read_csv(filename)
+    except FileNotFoundError:
+        print("File not found:", filename)
+        return
+
+    # Clean, convert and predict all sentences at once
+    features = vectorizer.transform(df["text"].apply(preprocess_text))
+    df["predicted_sentiment"] = model.predict(features)
+
+    # Confidence = the highest probability for each sentence, as a percentage
+    probabilities = model.predict_proba(features)
+    df["confidence_percent"] = (probabilities.max(axis=1) * 100).round(1)
+
+    # Save the results (index=False means: don't write the row numbers)
+    df.to_csv("results.csv", index=False)
+    print("Saved", len(df), "predictions to results.csv")
 
 # The menu loop: keeps running until the user chooses 3
 while True:
     print("\n=== Sentiment Classifier ===")
     print("1. Predict one sentence")
     print("2. Predict sentences from a CSV file")
-    print("3. Quit")
-    choice = input("Choose an option (1-3): ")
+    print("3. Export predictions to results.csv")
+    print("4. Quit")
+    choice = input("Choose an option (1-4): ")
 
     if choice == "1":
         predict_one()
     elif choice == "2":
         predict_file()
     elif choice == "3":
+        export_results()
+    elif choice == "4":
         print("Goodbye!")
         break
     else:
-        print("Invalid choice, please type 1, 2 or 3.")
+        print("Invalid choice, please type 1, 2, 3 or 4.")

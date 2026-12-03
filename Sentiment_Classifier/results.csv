@@ -1,0 +1,9 @@
+text,predicted_sentiment,confidence_percent
+The staff were great and the room was perfect,Positive,45.7
+I hate the battery and the screen is terrible,Negative,43.3
+The class starts on Monday at nine,Neutral,41.0
+I love the camera but the app is slow,Mixed,48.3
+This is a good product,Positive,38.8
+The service was awful,Negative,39.8
+The package contains a charger and a cable,Neutral,43.6
+The food was good but the price was terrible,Mixed,52.2
