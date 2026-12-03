@@ -28,7 +28,7 @@ print("Testing sentences :", len(X_test))
 # 5. TF-IDF: turn text into numbers
 #    ngram_range=(1, 2) also looks at pairs of words like "but app",
 #    which helps the model spot Mixed sentences
-vectorizer = TfidfVectorizer(ngram_range=(1, 1))
+vectorizer = TfidfVectorizer(ngram_range=(1, 2))
 
 # fit_transform on training data: learn the vocabulary AND convert
 X_train_tfidf = vectorizer.fit_transform(X_train)
@@ -39,7 +39,7 @@ print("Number of features (words/pairs):", X_train_tfidf.shape[1])
 
 # 6. Train the Logistic Regression model
 #    max_iter=1000 gives it enough steps to finish learning
-model = LogisticRegression(max_iter=1000, C=10)
+model = LogisticRegression(max_iter=1000)
 model.fit(X_train_tfidf, y_train)
 
 print("Model trained successfully!")

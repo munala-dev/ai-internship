@@ -1,101 +1,101 @@
 text,sentiment
-"I absolutely love this phone, the camera is amazing",Positive
-"The service at this restaurant was fantastic",Positive
-"What a wonderful day, I feel so happy",Positive
-"This movie was brilliant and I enjoyed every minute",Positive
-"The staff were friendly and very helpful",Positive
-"I am thrilled with my new laptop",Positive
-"Great quality for the price, highly recommended",Positive
-"The hotel room was clean, comfortable and beautiful",Positive
-"I had an excellent experience with customer support",Positive
-"This book is inspiring and beautifully written",Positive
-"The food was delicious and the portions were generous",Positive
-"I am so proud of my team for the outstanding results",Positive
-"The new update works perfectly and runs smoothly",Positive
-"Best purchase I have made all year",Positive
-"The concert was incredible and the crowd was awesome",Positive
-"I love how easy this app is to use",Positive
-"The delivery was quick and the package arrived in perfect condition",Positive
-"Our teacher is kind, patient and very knowledgeable",Positive
-"This coffee tastes amazing and smells even better",Positive
-"I am delighted with the results of the course",Positive
-"The garden looks gorgeous after the renovation",Positive
-"Such a pleasant surprise, the gift was lovely",Positive
-"The software is fast, reliable and easy to learn",Positive
-"I feel confident and excited about the new job",Positive
-"Superb performance, the battery lasts all day",Positive
-"I hate this product, it broke after one day",Negative
-"The service was terrible and the waiter was rude",Negative
-"What an awful day, I feel so miserable",Negative
-"This movie was boring and a complete waste of time",Negative
-"The staff were unhelpful and ignored my complaints",Negative
-"I am very disappointed with my new laptop",Negative
-"Poor quality for the price, not worth buying",Negative
-"The hotel room was dirty, noisy and uncomfortable",Negative
-"I had a horrible experience with customer support",Negative
-"This book is dull and badly written",Negative
-"The food was cold and tasted disgusting",Negative
-"I am so angry about the delays and the lack of communication",Negative
-"The new update keeps crashing and ruined my phone",Negative
-"Worst purchase I have made all year",Negative
-"The concert was a disaster and the sound was awful",Negative
-"I cannot stand how confusing this app is",Negative
-"The delivery was late and the package was damaged",Negative
-"Our teacher is rude, impatient and unprepared",Negative
-"This coffee tastes bitter and smells burnt",Negative
-"I am frustrated with the results of the course",Negative
-"The garden looks terrible after the renovation",Negative
-"Such an unpleasant surprise, the bill was outrageous",Negative
-"The software is slow, buggy and hard to learn",Negative
-"I feel anxious and worried about the new job",Negative
-"Useless battery, it dies within an hour",Negative
-"The meeting is scheduled for Monday at ten o'clock",Neutral
+"The food was great and the service was excellent",Positive
+"I love this phone and the camera is amazing",Positive
+"This is a wonderful movie and I really enjoyed it",Positive
+"The hotel was clean and the staff were great",Positive
+"I am very happy with my new laptop",Positive
+"The app is excellent and works perfectly",Positive
+"What a great day and I feel happy",Positive
+"The coffee was good and the price was great",Positive
+"I love the design and it is very comfortable",Positive
+"The delivery was fast and the packaging was perfect",Positive
+"This book is amazing and I enjoyed every page",Positive
+"The teacher was great and the lessons were excellent",Positive
+"I had a wonderful time at the concert",Positive
+"The battery is great and the screen is perfect",Positive
+"This is the best restaurant in town",Positive
+"I love my new job and the team is wonderful",Positive
+"The software is good and very easy to use",Positive
+"Excellent quality and a great price",Positive
+"The staff were friendly and the room was perfect",Positive
+"I am so happy with the service and I would recommend it",Positive
+"The update is great and everything works well",Positive
+"What an amazing view and a wonderful hotel",Positive
+"I really enjoyed the course and the teacher was excellent",Positive
+"The pizza was delicious and the staff were great",Positive
+"This is a good product and I love it",Positive
+"The food was terrible and the service was awful",Negative
+"I hate this phone and the camera is bad",Negative
+"This is a terrible movie and I really hated it",Negative
+"The hotel was dirty and the staff were awful",Negative
+"I am very unhappy with my new laptop",Negative
+"The app is bad and crashes all the time",Negative
+"What a terrible day and I feel awful",Negative
+"The coffee was bad and the price was terrible",Negative
+"I hate the design and it is very uncomfortable",Negative
+"The delivery was late and the packaging was terrible",Negative
+"This book is awful and I hated every page",Negative
+"The teacher was bad and the lessons were terrible",Negative
+"I had a horrible time at the concert",Negative
+"The battery is poor and the screen is terrible",Negative
+"This is the worst restaurant in town",Negative
+"I hate my new job and the team is awful",Negative
+"The software is bad and very hard to use",Negative
+"Terrible quality and a bad price",Negative
+"The staff were rude and the room was dirty",Negative
+"I am so unhappy with the service and I regret buying it",Negative
+"The update is bad and everything is broken",Negative
+"What an ugly view and a horrible hotel",Negative
+"I really disliked the course and the teacher was awful",Negative
+"The pizza was disgusting and the staff were bad",Negative
+"This is a bad product and I hate it",Negative
+"The meeting is scheduled for Monday at ten",Neutral
 "The store opens at nine and closes at six",Neutral
 "I took the train to the city this morning",Neutral
 "The report has twelve pages and three charts",Neutral
 "She works as an accountant at a local firm",Neutral
-"The package contains a charger and a user manual",Neutral
-"We are meeting in the conference room on the second floor",Neutral
+"The package contains a charger and a manual",Neutral
 "The phone has a six inch screen and 128 gigabytes of storage",Neutral
 "He walked to the bus stop and waited for the bus",Neutral
 "The class starts next week and runs for eight weeks",Neutral
-"The library is located next to the town hall",Neutral
+"The library is next to the town hall",Neutral
 "I bought milk and bread at the supermarket",Neutral
-"The software update is available for download today",Neutral
+"The software update is available today",Neutral
 "The restaurant serves lunch from noon until three",Neutral
 "My flight departs at seven and lands at noon",Neutral
-"The company was founded in 1998 and has offices in three countries",Neutral
+"The company was founded in 1998 and has three offices",Neutral
 "The movie is two hours long and was released in March",Neutral
-"They moved to a new apartment on the third floor",Neutral
+"They moved to an apartment on the third floor",Neutral
 "The invoice was sent to the accounting department",Neutral
 "The team has five members and meets every Tuesday",Neutral
-"It is a small town with a population of about ten thousand",Neutral
-"The bridge connects the two sides of the river",Neutral
-"The course covers Python, statistics and data analysis",Neutral
-"I need to renew my passport before the end of the year",Neutral
+"The hotel is located near the airport",Neutral
+"The app is available on Android and iPhone",Neutral
+"The teacher handed out the schedule on Monday",Neutral
+"The coffee shop is on the corner of the main street",Neutral
 "The laptop comes in silver and black",Neutral
+"The delivery will arrive on Thursday afternoon",Neutral
 "I like the features but the app is very slow",Mixed
-"The food was delicious but the service was terribly slow",Mixed
-"The hotel room was beautiful, however the staff were rude",Mixed
-"Great camera, but the battery life is disappointing",Mixed
-"Although the movie was boring, the acting was brilliant",Mixed
-"The price is excellent but the quality is poor",Mixed
-"I love the design, but the software keeps crashing",Mixed
-"The teacher is very kind but the lessons are confusing",Mixed
-"The delivery was fast, but the package was damaged",Mixed
-"Although the coffee smells wonderful, it tastes bitter",Mixed
-"The concert was amazing, but the parking was a nightmare",Mixed
-"The screen is gorgeous but the speakers are awful",Mixed
-"I enjoyed the story, however the ending was disappointing",Mixed
-"The app is easy to use but it is full of annoying ads",Mixed
-"Although the room was noisy, the view was spectacular",Mixed
-"Friendly staff, but the food was cold and bland",Mixed
-"The laptop is powerful but it gets very hot and loud",Mixed
-"The course was informative, but the instructor was boring",Mixed
-"I love this city, but the traffic is terrible",Mixed
-"The plot was clever, however the acting was painful to watch",Mixed
-"The garden looks lovely but the renovation cost far too much",Mixed
-"The update added great features, although it made the app slower",Mixed
-"The pizza was tasty, but the restaurant was dirty",Mixed
-"My new job pays well but the hours are exhausting",Mixed
-"Although the support team was polite, they could not fix my problem",Mixed
+"The food was great but the service was terrible",Mixed
+"The hotel was good but the staff were rude",Mixed
+"Great camera but the battery is bad",Mixed
+"The movie was good but the ending was terrible",Mixed
+"The price is great but the quality is poor",Mixed
+"I love the design but the software is bad",Mixed
+"The teacher was great but the lessons were bad",Mixed
+"The delivery was fast but the packaging was terrible",Mixed
+"The coffee was good but the price was awful",Mixed
+"The concert was amazing but the parking was horrible",Mixed
+"The screen is excellent but the speakers are bad",Mixed
+"I enjoyed the story but the ending was disappointing",Mixed
+"The app is good but it is full of annoying ads",Mixed
+"Although the room was dirty the view was wonderful",Mixed
+"The staff were friendly but the food was bad",Mixed
+"The laptop is great but it gets very hot and loud",Mixed
+"The course was good but the teacher was awful",Mixed
+"I love this city but the traffic is terrible",Mixed
+"The acting was great however the plot was bad",Mixed
+"The pizza was delicious but the restaurant was dirty",Mixed
+"My new job is great but the hours are terrible",Mixed
+"Although the support team was friendly the service was awful",Mixed
+"The update has great features but it made the app slow",Mixed
+"I love the sound but the battery is terrible",Mixed
