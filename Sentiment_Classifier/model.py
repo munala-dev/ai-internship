@@ -61,6 +61,32 @@ print(classification_report(y_test, y_pred, zero_division=0))
 
 
 # ---------- PREDICTION ----------
+
+# ---------- BONUS 1: CONFUSION MATRIX ----------
+import matplotlib.pyplot as plt  # for drawing and saving pictures
+import seaborn as sns  # makes the chart look nicer
+from sklearn.metrics import confusion_matrix
+
+# The class names in the order the model uses them (alphabetical)
+labels = model.classes_
+
+# Count how often each true class was predicted as each class
+cm = confusion_matrix(y_test, y_pred, labels=labels)
+
+# Draw the grid as a colored heatmap with the numbers written inside
+plt.figure(figsize=(6, 5))
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues",
+            xticklabels=labels, yticklabels=labels)
+plt.xlabel("Predicted label")
+plt.ylabel("True label")
+plt.title("Confusion Matrix")
+plt.tight_layout()
+
+# Save the picture as a file (close it afterwards so the program keeps going)
+plt.savefig("confusion_matrix.png")
+plt.close()
+print("\nSaved confusion_matrix.png")
+
 print("\n--- Sentiment Prediction ---")
 
 # 10. Ask the user to type a sentence
