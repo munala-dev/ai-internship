@@ -16,13 +16,13 @@ Built with Python, pandas, scikit-learn, NLTK, matplotlib and seaborn as part of
 1. Install Python 3.8 or newer.
 2. Install the libraries:
 
-```
+```bash
 python -m pip install -r requirements.txt
 ```
 
 3. Download the NLTK data (one time only):
 
-```
+```bash
 python -c "import nltk; nltk.download('stopwords'); nltk.download('wordnet'); nltk.download('punkt'); nltk.download('punkt_tab')"
 ```
 
@@ -32,7 +32,7 @@ Open a terminal inside the `Sentiment_Classifier` folder.
 
 **Train the model and predict one sentence:**
 
-```
+```bash
 python model.py
 ```
 
@@ -40,7 +40,7 @@ This trains the model, prints the evaluation results, saves `model.pkl`, `vector
 
 **Use the menu (needs `model.pkl` from the step above):**
 
-```
+```bash
 python app.py
 ```
 
@@ -48,7 +48,7 @@ Menu options: predict one sentence, predict sentences from a CSV file, export pr
 
 **Batch prediction:**
 
-```
+```bash
 python batch_predict.py
 ```
 
@@ -56,15 +56,15 @@ Predicts every sentence in `new_sentences.csv`.
 
 ## Example output
 
-```
+```text
 Enter your sentence: I like the features but the app is very slow
 Predicted Sentiment: Mixed
 
 Confidence for each class:
-  Mixed: 48.3%
-  Negative: 18.2%
-  Neutral: 12.5%
-  Positive: 21.0%
+  Mixed: 91.2%
+  Negative: 2.5%
+  Neutral: 4.0%
+  Positive: 2.3%
 ```
 
 (Your exact percentages will differ.)
@@ -75,14 +75,20 @@ Tested on 20 held-out sentences (5 per class):
 
 | Metric | Score |
 |--------|-------|
-| Accuracy | 0.75 |
+| Accuracy | 0.80 |
 
-| Class | Precision | Recall | F1-score |
-|-------|-----------|--------|----------|
-| Mixed | 0.60 | 0.60 | 0.60 |
-| Negative | 0.80 | 0.80 | 0.80 |
-| Neutral | 1.00 | 0.80 | 0.89 |
-| Positive | 0.67 | 0.80 | 0.73 |
+**Classification Report:**
+
+| Class | Precision | Recall | F1-score | Support |
+|-------|-----------|--------|----------|---------|
+| Mixed | 1.00 | 0.60 | 0.75 | 5 |
+| Negative | 0.80 | 0.80 | 0.80 | 5 |
+| Neutral | 0.71 | 1.00 | 0.83 | 5 |
+| Positive | 0.80 | 0.80 | 0.80 | 5 |
+| Macro Avg | 0.83 | 0.80 | 0.80 | 20 |
+| Weighted Avg | 0.83 | 0.80 | 0.80 | 20 |
+
+**5-fold cross-validation accuracy:** 0.84 +/- 0.092
 
 Confusion matrix: see `confusion_matrix.png`.
 
@@ -99,7 +105,7 @@ A larger dataset with more varied, real-world sentences would improve results.
 
 ## Folder structure
 
-```
+```text
 Sentiment_Classifier/
   dataset.csv          100 labeled sentences
   utils.py             text preprocessing
