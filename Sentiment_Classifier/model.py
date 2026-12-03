@@ -5,8 +5,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from utils import preprocess_text  # our cleaning function from utils.py
 
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 # 1. Load the dataset
-df = pd.read_csv("dataset.csv")
+df = pd.read_csv(os.path.join(BASE_DIR, "dataset.csv"))
 print("Loaded", len(df), "sentences")
 
 # 2. Clean every sentence and store it in a new column
@@ -83,7 +86,7 @@ plt.title("Confusion Matrix")
 plt.tight_layout()
 
 # Save the picture as a file (close it afterwards so the program keeps going)
-plt.savefig("confusion_matrix.png")
+plt.savefig(os.path.join(BASE_DIR, "confusion_matrix.png"))
 plt.close()
 print("\nSaved confusion_matrix.png")
 
@@ -91,11 +94,11 @@ print("\nSaved confusion_matrix.png")
 import joblib  # saves and loads Python objects
 
 # Save the trained model to model.pkl
-joblib.dump(model, "model.pkl")
+joblib.dump(model, os.path.join(BASE_DIR, "model.pkl"))
 
 # Save the vectorizer too, because new sentences must be converted
 # with the exact same vocabulary the model was trained on
-joblib.dump(vectorizer, "vectorizer.pkl")
+joblib.dump(vectorizer, os.path.join(BASE_DIR, "vectorizer.pkl"))
 
 print("Saved model.pkl and vectorizer.pkl")
 

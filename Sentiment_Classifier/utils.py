@@ -1,50 +1,70 @@
 # utils.py - text preprocessing functions
-import string  # gives us a list of punctuation characters
-from nltk.corpus import stopwords  # list of common words
-from nltk.tokenize import word_tokenize  # splits text into words
-from nltk.stem import WordNetLemmatizer  # turns words into base form
+import re  # regular expressions: used to clean text
+import nltk
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+from nltk.stem import WordNetLemmatizer
 
-# Words we want to KEEP even though NLTK calls them stopwords.
+# Download the NLTK data if it is missing (quiet=True hides the messages)
+nltk.download("stopwords", quiet=True)
+nltk.download("wordnet", quiet=True)
+nltk.download("punkt", quiet=True)
+nltk.download("punkt_tab", quiet=True)
+
+# Words we KEEP even though NLTK calls them stopwords.
 # The Mixed class depends on these contrast and negation words.
 KEEP_WORDS = {
     "but", "not", "no", "nor", "however", "although", "though",
-    "yet", "while", "despite", "never", "cannot", "can't", "don't",
-    "didn't", "doesn't", "isn't", "wasn't", "won't", "couldn't",
-    "wouldn't", "shouldn't", "hasn't", "haven't", "hadn't", "aren't",
-    "weren't"
+    "yet", "while", "despite", "never"
 }
 
-# Build our stopword list: NLTK's English stopwords MINUS the words we keep
+# NLTK stopwords MINUS the words we keep
 STOP_WORDS = set(stopwords.words("english")) - KEEP_WORDS
 
-# Create the lemmatizer once so we can reuse it
 lemmatizer = WordNetLemmatizer()
+
+
+def expand_contractions(text):
+    """Turn contractions into plain words: don't -> do not."""
+    text = text.replace("’", "'")           # curly apostrophe -> normal one
+    text = text.replace("won't", "will not")
+    text = text.replace("can't", "can not")
+    text = text.replace("cannot", "can not")
+    text = text.replace("n't", " not")      # didn't -> did not, isn't -> is not
+    return text
 
 
 def preprocess_text(text):
     """Clean one sentence and return it as a single cleaned string."""
-
-    # 1. Lowercase: "Love" and "love" become the same word
+    # 1. Lowercase
     text = text.lower()
 
-    # 2. Remove apostrophes first so "can't" becomes "cant" (we handle this below)
-    #    Instead of deleting them, we keep contractions by only removing
-    #    other punctuation. Apostrophes are removed at the end of this step.
-    punctuation_to_remove = string.punctuation.replace("'", "")
-    text = text.translate(str.maketrans("", "", punctuation_to_remove))
+    # 2. Expand contractions BEFORE removing punctuation
+    text = expand_contractions(text)
 
-    # 3. Tokenization: split the sentence into a list of words
+    # 3. Replace anything that is not a letter or space with a space
+    #    (this removes punctuation and numbers without gluing words together)
+    text = re.sub(r"[^a-z\s]", " ", text)
+
+    # 4. Tokenization
     tokens = word_tokenize(text)
 
-    # 4. Stopword removal (but keep words in KEEP_WORDS)
+    # 5. Stopword removal (KEEP_WORDS are protected)
     tokens = [word for word in tokens if word not in STOP_WORDS]
 
-    # 5. Lemmatization: reduce each word to its base form
-    tokens = [lemmatizer.lemmatize(word) for word in tokens]
+    # 6. Lemmatization: first as a noun, then as a verb
+    #    (so "loved" -> "love" and "batteries" -> "battery")
+    tokens = [lemmatizer.lemmatize(lemmatizer.lemmatize(w), pos="v") for w in tokens]
 
-    # 6. Remove leftover apostrophes and empty pieces like "'s"
-    tokens = [word.replace("'", "") for word in tokens]
-    tokens = [word for word in tokens if word != ""]
-
-    # Join the words back into one string, separated by spaces
     return " ".join(tokens)
+
+
+# This block only runs when you run utils.py directly (python utils.py)
+if __name__ == "__main__":
+    tests = [
+        "I like the features but the app is very slow!",
+        "I don't like it, it isn't worth the money.",
+        "Great camera,but the battery’s terrible.",
+    ]
+    for t in tests:
+        print(t, "->", preprocess_text(t))
