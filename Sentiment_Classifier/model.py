@@ -116,3 +116,13 @@ sentence_tfidf = vectorizer.transform([clean_sentence])
 prediction = model.predict(sentence_tfidf)[0]
 
 print("Predicted Sentiment:", prediction)
+
+
+
+# BONUS 3: show how confident the model is in each class
+# predict_proba gives one probability per class, in the order of model.classes_
+probabilities = model.predict_proba(sentence_tfidf)[0]
+
+print("\nConfidence for each class:")
+for class_name, prob in zip(model.classes_, probabilities):
+    print(f"  {class_name}: {prob * 100:.1f}%")
