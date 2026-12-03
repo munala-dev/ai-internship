@@ -87,6 +87,20 @@ plt.savefig("confusion_matrix.png")
 plt.close()
 print("\nSaved confusion_matrix.png")
 
+# ---------- BONUS 2: SAVE THE MODEL ----------
+import joblib  # saves and loads Python objects
+
+# Save the trained model to model.pkl
+joblib.dump(model, "model.pkl")
+
+# Save the vectorizer too, because new sentences must be converted
+# with the exact same vocabulary the model was trained on
+joblib.dump(vectorizer, "vectorizer.pkl")
+
+print("Saved model.pkl and vectorizer.pkl")
+
+
+
 print("\n--- Sentiment Prediction ---")
 
 # 10. Ask the user to type a sentence
