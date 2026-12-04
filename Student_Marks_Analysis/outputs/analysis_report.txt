@@ -1,0 +1,72 @@
+================================================================
+STUDENT MARKS ANALYSIS REPORT
+NOTE: This is SAMPLE / SIMULATED data (made up for practice).
+================================================================
+
+1. DATA CLEANING
+Problems found and fixed: 2
+  - Zainab Hussain (Roll 107), Science: missing -> filled with median 60.0
+  - Hira Saeed (Roll 109), Computer: 105 is outside 0-100 -> filled with median 75.0
+
+2. STUDENT PERFORMANCE
+          Name  Roll_No Class  Total  Average  Percentage          Category
+   Ayesha Khan      101  10-A 457.00    91.40       91.40         Excellent
+   Bilal Ahmed      102  10-A 378.00    75.60       75.60              Good
+    Sara Malik      103  10-A 260.00    52.00       52.00           Average
+     Hamza Ali      104  10-A 338.00    67.60       67.60           Average
+   Fatima Noor      105  10-A 446.00    89.20       89.20         Excellent
+   Usman Tariq      106  10-B 218.00    43.60       43.60 Needs Improvement
+Zainab Hussain      107  10-B 373.00    74.60       74.60              Good
+      Ali Raza      108  10-B 307.00    61.40       61.40           Average
+    Hira Saeed      109  10-B 441.00    88.20       88.20         Excellent
+   Omar Farooq      110  10-B 273.00    54.60       54.60           Average
+  Maryam Iqbal      111  10-A 411.00    82.20       82.20              Good
+  Danish Javed      112  10-B 211.00    42.20       42.20 Needs Improvement
+Overall class average: 68.55%
+
+Performance categories:
+  Excellent          3
+  Good               3
+  Average            4
+  Needs Improvement  2
+
+Below required level (under 50%):
+  Danish Javed (Roll 112): 42.20%
+  Usman Tariq (Roll 106): 43.60%
+
+3. SUBJECT AVERAGES
+  Math       66.75
+  English    68.83
+  Science    63.08
+  Computer   74.58
+  Urdu       69.50
+
+Highest and lowest mark per subject:
+  Math       Highest: 95 (Hira Saeed)  |  Lowest: 35 (Usman Tariq)
+  English    Highest: 92 (Hira Saeed)  |  Lowest: 42 (Usman Tariq)
+  Science    Highest: 95 (Ayesha Khan)  |  Lowest: 32 (Danish Javed)
+  Computer   Highest: 97 (Ayesha Khan)  |  Lowest: 50 (Danish Javed)
+  Urdu       Highest: 93 (Fatima Noor)  |  Lowest: 44 (Danish Javed)
+
+4. TOP PERFORMERS
+  1. Ayesha Khan (Roll 101, 10-A): 91.40% - Excellent
+  2. Fatima Noor (Roll 105, 10-A): 89.20% - Excellent
+  3. Hira Saeed (Roll 109, 10-B): 88.20% - Excellent
+  4. Maryam Iqbal (Roll 111, 10-A): 82.20% - Good
+  5. Bilal Ahmed (Roll 102, 10-A): 75.60% - Good
+
+5. IMPROVEMENT AREAS
+Weakest subject: Science (class average 63.08)
+Students with any subject under 50:
+  Sara Malik (Roll 103): Math (45), Science (40)
+  Usman Tariq (Roll 106): Math (35), English (42), Science (38), Urdu (48)
+  Omar Farooq (Roll 110): English (48)
+  Danish Javed (Roll 112): Math (40), English (45), Science (32), Urdu (44)
+
+6. OBSERVATIONS
+  1. Computer is the strongest subject (74.58) and Science is the weakest (63.08), a gap of 11.50 marks.
+  2. Class 10-A has the highest average percentage (76.33%) and Class 10-B the lowest (60.77%), a difference of 15.56 points.
+  3. 6 of 12 students (50.0%) are rated Good or Excellent.
+  4. 4 students (33.3%) scored below 50 in at least one subject, and 2 of them still have an overall percentage of 50% or more, so a passing total can hide a weak subject.
+
+================================================================

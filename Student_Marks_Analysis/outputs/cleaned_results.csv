@@ -1,0 +1,13 @@
+Name,Roll_No,Class,Math,English,Science,Computer,Urdu,Total,Average,Percentage,Category,Below_Required
+Ayesha Khan,101,10-A,92,88,95.0,97.0,85,457.0,91.4,91.4,Excellent,False
+Bilal Ahmed,102,10-A,78,72,69.0,85.0,74,378.0,75.6,75.6,Good,False
+Sara Malik,103,10-A,45,58,40.0,62.0,55,260.0,52.0,52.0,Average,False
+Hamza Ali,104,10-A,65,70,60.0,75.0,68,338.0,67.6,67.6,Average,False
+Fatima Noor,105,10-A,88,91,84.0,90.0,93,446.0,89.2,89.2,Excellent,False
+Usman Tariq,106,10-B,35,42,38.0,55.0,48,218.0,43.6,43.6,Needs Improvement,True
+Zainab Hussain,107,10-B,72,80,60.0,82.0,79,373.0,74.6,74.6,Good,False
+Ali Raza,108,10-B,58,63,55.0,70.0,61,307.0,61.4,61.4,Average,False
+Hira Saeed,109,10-B,95,92,89.0,75.0,90,441.0,88.2,88.2,Excellent,False
+Omar Farooq,110,10-B,52,48,50.0,66.0,57,273.0,54.6,54.6,Average,False
+Maryam Iqbal,111,10-A,81,77,85.0,88.0,80,411.0,82.2,82.2,Good,False
+Danish Javed,112,10-B,40,45,32.0,50.0,44,211.0,42.2,42.2,Needs Improvement,True

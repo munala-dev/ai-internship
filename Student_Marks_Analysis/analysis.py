@@ -9,6 +9,9 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator
 
 # ---------- Settings ----------
 # Paths are built from this script's own location, so the program
@@ -262,6 +265,187 @@ def make_observations(df):
     return observations
 
 
+# ---------- Step G: charts ----------
+# False = just save the PNG files. Set to True if you also want each chart
+# to pop up in a window (close the window to continue the script).
+SHOW_CHARTS = False
+
+CATEGORY_COLORS = {
+    "Excellent": "#2e7d32",          # green
+    "Good": "#1976d2",               # blue
+    "Average": "#f9a825",            # amber
+    "Needs Improvement": "#d32f2f",  # red
+}
+
+
+def save_chart(fig, filename):
+    """tight_layout -> savefig -> (optional) show -> close. Returns the file path."""
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)  # create outputs/ if missing
+    fig.tight_layout()                             # stops labels being cut off
+    path = OUTPUT_DIR / filename
+    fig.savefig(path, dpi=150)                     # save BEFORE show
+    if SHOW_CHARTS:
+        plt.show()
+    plt.close(fig)                                 # free memory after each chart
+    return path
+
+
+def chart_student_percentages(df):
+    """Bar chart: each student's percentage, best to worst, colored by category."""
+    ordered = df.sort_values("Percentage", ascending=False)
+    colors = [CATEGORY_COLORS[c] for c in ordered["Category"]]
+
+    fig, ax = plt.subplots(figsize=(11, 6))
+    bars = ax.bar(ordered["Name"], ordered["Percentage"], color=colors)
+    ax.bar_label(bars, fmt="%.1f", padding=2, fontsize=9)
+    line = ax.axhline(
+        REQUIRED_PERCENTAGE, color="red", linestyle="--", linewidth=1,
+        label=f"Required level ({REQUIRED_PERCENTAGE}%)",
+    )
+
+    ax.set_title("Student Percentages (SAMPLE data)", fontsize=14)
+    ax.set_xlabel("Student")
+    ax.set_ylabel("Percentage (%)")
+    ax.set_ylim(0, 105)
+    plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
+
+    handles = [Patch(color=CATEGORY_COLORS[c], label=c) for c in CATEGORY_ORDER]
+    ax.legend(handles=handles + [line], loc="upper right")
+    return save_chart(fig, "student_percentages.png")
+
+
+def chart_subject_averages(df):
+    """Bar chart: class average of each subject."""
+    averages = subject_averages(df)
+
+    fig, ax = plt.subplots(figsize=(8, 5.5))
+    bars = ax.bar(averages.index, averages.values, color="#1976d2")
+    ax.bar_label(bars, fmt="%.2f", padding=2)
+
+    ax.set_title("Subject-wise Class Average (SAMPLE data)", fontsize=14)
+    ax.set_xlabel("Subject")
+    ax.set_ylabel("Average mark (out of 100)")
+    ax.set_ylim(0, 100)
+    return save_chart(fig, "subject_averages.png")
+
+
+def chart_category_counts(df):
+    """Count-bar chart: how many students are in each performance category."""
+    counts = category_counts(df)
+    colors = [CATEGORY_COLORS[c] for c in counts.index]
+
+    fig, ax = plt.subplots(figsize=(8, 5.5))
+    bars = ax.bar(counts.index, counts.values, color=colors)
+    ax.bar_label(bars, fmt="%d", padding=2)
+
+    ax.set_title("Performance Categories (SAMPLE data)", fontsize=14)
+    ax.set_xlabel("Category")
+    ax.set_ylabel("Number of students")
+    ax.set_ylim(0, counts.max() + 1)
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))  # whole numbers only
+    return save_chart(fig, "performance_categories.png")
+
+
+def create_charts(df):
+    """Draw all 3 charts and return the list of saved file paths."""
+    return [
+        chart_student_percentages(df),
+        chart_subject_averages(df),
+        chart_category_counts(df),
+    ]
+
+
+# ---------- Step H: report and cleaned CSV ----------
+REPORT_FILE = OUTPUT_DIR / "analysis_report.txt"
+CLEANED_FILE = OUTPUT_DIR / "cleaned_results.csv"
+
+
+def top_lines(df):
+    """Top 5 as ready-to-print text lines (ties share the same rank)."""
+    top = top_students(df)
+    ranks = top["Percentage"].rank(method="min", ascending=False).astype(int)
+    lines = []
+    for idx, row in top.iterrows():
+        lines.append(
+            f"  {ranks[idx]}. {row['Name']} (Roll {row['Roll_No']}, {row['Class']}): "
+            f"{row['Percentage']:.2f}% - {row['Category']}"
+        )
+    return lines
+
+
+def build_report(df, fixes):
+    """Put every finding into one block of text."""
+    bar = "=" * 64
+    lines = [
+        bar,
+        "STUDENT MARKS ANALYSIS REPORT",
+        "NOTE: This is SAMPLE / SIMULATED data (made up for practice).",
+        bar,
+        "",
+        "1. DATA CLEANING",
+        f"Problems found and fixed: {len(fixes)}",
+    ]
+    lines += [f"  - {text}" for text in fixes]
+
+    lines += ["", "2. STUDENT PERFORMANCE"]
+    columns = ["Name", "Roll_No", "Class", "Total", "Average", "Percentage", "Category"]
+    table = df[columns].to_string(index=False, float_format="{:.2f}".format)
+    lines += table.split("\n")
+    lines.append(f"Overall class average: {class_average(df):.2f}%")
+
+    lines += ["", "Performance categories:"]
+    for category, count in category_counts(df).items():
+        lines.append(f"  {category:<18} {count}")
+
+    lines += ["", f"Below required level (under {REQUIRED_PERCENTAGE}%):"]
+    flagged = below_required_students(df)
+    if flagged.empty:
+        lines.append("  None.")
+    else:
+        for _, row in flagged.iterrows():
+            lines.append(f"  {row['Name']} (Roll {row['Roll_No']}): {row['Percentage']:.2f}%")
+
+    lines += ["", "3. SUBJECT AVERAGES"]
+    for subject, value in subject_averages(df).items():
+        lines.append(f"  {subject:<10} {value:.2f}")
+    lines += ["", "Highest and lowest mark per subject:"]
+    for row in subject_extremes(df):
+        lines.append(
+            f"  {row['Subject']:<10} "
+            f"Highest: {row['Highest']:g} ({row['Highest_By']})  |  "
+            f"Lowest: {row['Lowest']:g} ({row['Lowest_By']})"
+        )
+
+    lines += ["", "4. TOP PERFORMERS"]
+    lines += top_lines(df)
+
+    lines += ["", "5. IMPROVEMENT AREAS"]
+    weakest = weakest_subjects(df)
+    lines.append(f"Weakest subject: {', '.join(weakest.index)} (class average {weakest.iloc[0]:.2f})")
+    lines.append(f"Students with any subject under {SUBJECT_PASS_MARK}:")
+    weak_rows = weak_subject_marks(df)
+    if not weak_rows:
+        lines.append("  None.")
+    else:
+        for item in weak_rows:
+            lines.append(f"  {item['Name']} (Roll {item['Roll_No']}): {', '.join(item['Weak'])}")
+
+    lines += ["", "6. OBSERVATIONS"]
+    for number, text in enumerate(make_observations(df), start=1):
+        lines.append(f"  {number}. {text}")
+
+    lines += ["", bar]
+    return "\n".join(lines) + "\n"
+
+
+def save_outputs(df, fixes):
+    """Write analysis_report.txt and cleaned_results.csv. Returns both paths."""
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)  # create outputs/ if missing
+    REPORT_FILE.write_text(build_report(df, fixes), encoding="utf-8")
+    df.to_csv(CLEANED_FILE, index=False)           # index=False = no extra row-number column
+    return [REPORT_FILE, CLEANED_FILE]
+
+
 # ---------- Run ----------
 def main():
     try:
@@ -320,13 +504,8 @@ def main():
 
     # Part 4: insights
     print("\n--- Top 5 students ---")
-    top = top_students(results)
-    ranks = top["Percentage"].rank(method="min", ascending=False).astype(int)
-    for idx, row in top.iterrows():
-        print(
-            f"  {ranks[idx]}. {row['Name']} (Roll {row['Roll_No']}, {row['Class']}): "
-            f"{row['Percentage']:.2f}% - {row['Category']}"
-        )
+    for text in top_lines(results):
+        print(text)
 
     print("\n--- Weakest subject ---")
     weakest = weakest_subjects(results)
@@ -343,6 +522,16 @@ def main():
     print("\n--- Observations ---")
     for number, text in enumerate(make_observations(results), start=1):
         print(f"  {number}. {text}")
+
+    # Part 5: charts
+    print("\n--- Charts ---")
+    for path in create_charts(results):
+        print(f"  Saved: {path.relative_to(BASE_DIR)}")
+
+    # Part 6: report and cleaned data
+    print("\n--- Report files ---")
+    for path in save_outputs(results, fixes):
+        print(f"  Saved: {path.relative_to(BASE_DIR)}")
 
 
 if __name__ == "__main__":
