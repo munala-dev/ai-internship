@@ -186,6 +186,82 @@ def below_required_students(df):
     return flagged.sort_values("Percentage")
 
 
+# ---------- Step F: insights ----------
+SUBJECT_PASS_MARK = 50  # a subject mark below this needs improvement
+
+
+def top_students(df, n=5):
+    """Top n students by percentage. keep='all' keeps students tied for the last place."""
+    columns = ["Name", "Roll_No", "Class", "Percentage", "Category"]
+    return df.nlargest(n, "Percentage", keep="all")[columns]
+
+
+def weakest_subjects(df):
+    """Subject(s) with the lowest class average. More than one if they tie."""
+    averages = subject_averages(df)
+    return averages[averages == averages.min()]
+
+
+def weak_subject_marks(df):
+    """For each student, list the subjects where the mark is below 50."""
+    rows = []
+    for _, row in df.iterrows():
+        weak = [f"{s} ({row[s]:g})" for s in SUBJECTS if row[s] < SUBJECT_PASS_MARK]
+        if weak:
+            rows.append(
+                {"Name": row["Name"], "Roll_No": row["Roll_No"], "Weak": weak}
+            )
+    return rows
+
+
+def make_observations(df):
+    """Build observations from the data. Every number comes from calculation."""
+    observations = []
+    total_students = len(df)
+
+    # 1. Strongest vs weakest subject
+    averages = subject_averages(df)
+    best = averages.idxmax()
+    worst = averages.idxmin()
+    gap = round(averages.max() - averages.min(), 2)
+    observations.append(
+        f"{best} is the strongest subject ({averages[best]:.2f}) and "
+        f"{worst} is the weakest ({averages[worst]:.2f}), a gap of {gap:.2f} marks."
+    )
+
+    # 2. Compare classes (only if there are at least 2 different classes)
+    by_class = df.groupby("Class")["Percentage"].mean().round(2)
+    if len(by_class) >= 2 and by_class.max() > by_class.min():
+        high_class = by_class.idxmax()
+        low_class = by_class.idxmin()
+        diff = round(by_class.max() - by_class.min(), 2)
+        observations.append(
+            f"Class {high_class} has the highest average percentage "
+            f"({by_class[high_class]:.2f}%) and Class {low_class} the lowest "
+            f"({by_class[low_class]:.2f}%), a difference of {diff:.2f} points."
+        )
+
+    # 3. Share of students rated Good or Excellent
+    strong = int(df["Category"].isin(["Excellent", "Good"]).sum())
+    observations.append(
+        f"{strong} of {total_students} students "
+        f"({strong / total_students * 100:.1f}%) are rated Good or Excellent."
+    )
+
+    # 4. Weak subjects hidden behind a passing overall percentage
+    has_weak_subject = (df[SUBJECTS] < SUBJECT_PASS_MARK).any(axis=1)
+    hidden = has_weak_subject & ~df["Below_Required"]
+    observations.append(
+        f"{int(has_weak_subject.sum())} students "
+        f"({has_weak_subject.sum() / total_students * 100:.1f}%) scored below "
+        f"{SUBJECT_PASS_MARK} in at least one subject, and {int(hidden.sum())} "
+        f"of them still have an overall percentage of {REQUIRED_PERCENTAGE}% or "
+        f"more, so a passing total can hide a weak subject."
+    )
+
+    return observations
+
+
 # ---------- Run ----------
 def main():
     try:
@@ -241,6 +317,32 @@ def main():
     else:
         for _, row in flagged.iterrows():
             print(f"  {row['Name']} (Roll {row['Roll_No']}): {row['Percentage']:.2f}%")
+
+    # Part 4: insights
+    print("\n--- Top 5 students ---")
+    top = top_students(results)
+    ranks = top["Percentage"].rank(method="min", ascending=False).astype(int)
+    for idx, row in top.iterrows():
+        print(
+            f"  {ranks[idx]}. {row['Name']} (Roll {row['Roll_No']}, {row['Class']}): "
+            f"{row['Percentage']:.2f}% - {row['Category']}"
+        )
+
+    print("\n--- Weakest subject ---")
+    weakest = weakest_subjects(results)
+    print(f"  {', '.join(weakest.index)} (class average {weakest.iloc[0]:.2f})")
+
+    print(f"\n--- Students needing improvement (any subject under {SUBJECT_PASS_MARK}) ---")
+    weak_rows = weak_subject_marks(results)
+    if not weak_rows:
+        print("  None. Every mark is 50 or above.")
+    else:
+        for item in weak_rows:
+            print(f"  {item['Name']} (Roll {item['Roll_No']}): {', '.join(item['Weak'])}")
+
+    print("\n--- Observations ---")
+    for number, text in enumerate(make_observations(results), start=1):
+        print(f"  {number}. {text}")
 
 
 if __name__ == "__main__":
