@@ -1,0 +1,53 @@
+============================================================
+DATA CLEANING REPORT
+(SAMPLE / SIMULATED DATA - all values are made up)
+============================================================
+
+SUMMARY
+  Original rows:                     40
+  Original columns:                  8
+  Missing values detected (before):  10
+  Exact duplicate rows found:        5
+  Hidden duplicates (case/spaces):   2
+  Rows dropped (no ID or Name):      1
+  Duplicate rows removed:            7
+  Records remaining:                 32
+  Columns in final data:             9
+  Missing values remaining:          0
+  Row check: 40 - 1 - 7 = 32
+
+COLUMNS WHOSE DATA TYPE CHANGED (before -> after)
+  Age: object -> int64
+  Gender: object -> category
+  City: object -> category
+  Join_Date: object -> datetime64[ns]
+  Salary: object -> float64
+  New column added: Salary_Scaled (float64)
+
+FIXES APPLIED (20)
+  1. Removed extra spaces (leading, trailing, double) in 7 cell(s)
+  2. Converted 10 blank / fake-missing cell(s) to real missing values
+  3. Converted Age to numbers; set 2 impossible age(s) to missing
+  4. Removed 'Rs' and commas from Salary and converted to numbers (0 value(s) could not be converted)
+  5. Parsed Join_Date into one date format (0 date(s) could not be parsed)
+  6. Standardized Gender to Male/Female (24 cell(s) changed, 0 unrecognised)
+  7. Standardized City to Title Case (14 cell(s) changed)
+  8. Standardized Email to lowercase (2 cell(s) changed)
+  9. Standardized Name to Title Case (2 cell(s) changed)
+  10. Dropped 1 row(s) with missing Customer_ID or Name
+  11. Removed 7 duplicate row(s) after standardizing text
+  12. Filled 4 missing Age value(s) with the median (33.5)
+  13. Filled 1 missing Salary value(s) with the median (67000.0)
+  14. Filled 2 missing City value(s) with the most common value (Lahore)
+  15. Filled 1 missing Gender value(s) with 'Unknown'
+  16. Filled 2 missing Email value(s) with 'Unknown'
+  17. Checked Gender values are only Male/Female/Unknown (0 value(s) corrected)
+  18. Converted Age to whole numbers (integer type)
+  19. Added Salary_Scaled using min-max scaling (0 to 1) from Salary (min 38000.0, max 120000.0)
+  20. Converted Gender and City to category type
+
+FILES
+  Cleaned data: outputs/cleaned_data.csv
+  This report:  outputs/cleaning_report.txt
+  raw_data.csv: unchanged (same fingerprint and row count)
+============================================================

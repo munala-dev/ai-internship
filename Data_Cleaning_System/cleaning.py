@@ -4,6 +4,7 @@ NOTE: raw_data.csv contains SAMPLE / SIMULATED data. All names, emails
 and salaries are made up for practice.
 """
 
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,8 @@ import pandas as pd
 BASE_DIR = Path(__file__).resolve().parent
 RAW_FILE = BASE_DIR / "raw_data.csv"
 OUTPUT_DIR = BASE_DIR / "outputs"
+CLEAN_FILE = OUTPUT_DIR / "cleaned_data.csv"
+REPORT_FILE = OUTPUT_DIR / "cleaning_report.txt"
 
 # Text that really means "missing". Compared in lowercase, after stripping
 # spaces. The empty string "" also covers cells that contain only spaces.
@@ -96,6 +99,11 @@ def min_max_scale(series):
     if pd.isna(low) or high == low:
         return pd.Series(0.0, index=series.index)
     return (series - low) / (high - low)
+
+
+def file_fingerprint(path):
+    """Return the SHA-256 hash of a file (changes if the file changes)."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 # ---------------------------------------------------------------
@@ -234,6 +242,7 @@ def detect_issues(df_raw):
     issues["missing_by_col_before"] = table
     issues["missing_total_before"] = total_missing
     issues["exact_duplicates"] = exact_dups
+    issues["hidden_duplicates"] = all_dups - exact_dups
     return issues
 
 
@@ -500,18 +509,118 @@ def show_preprocess_summary(df, fixes, stats):
     print("Missing values left:", int(df.isna().sum().sum()))
 
 
+# ---------------------------------------------------------------
+# Part 6: export, safety check and cleaning report
+# ---------------------------------------------------------------
+def export_clean_data(df):
+    """Save the final dataset to outputs/cleaned_data.csv."""
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    df.to_csv(CLEAN_FILE, index=False, encoding="utf-8", date_format="%Y-%m-%d")
+
+
+def dtype_changes(df_before, df_after):
+    """List columns whose data type is different after cleaning."""
+    changes = []
+    for col in df_before.columns:
+        if col in df_after.columns:
+            type_before = str(df_before[col].dtype)
+            type_after = str(df_after[col].dtype)
+            if type_before != type_after:
+                changes.append((col, type_before, type_after))
+    return changes
+
+
+def build_report(df_raw, df_final, issues, stats, all_fixes, raw_unchanged):
+    """Build the cleaning report as a list of text lines."""
+    n_raw = len(df_raw)
+    dropped = stats["dropped_missing_key"]
+    removed = stats["duplicates_removed"]
+    lines = []
+
+    lines.append("=" * 60)
+    lines.append("DATA CLEANING REPORT")
+    lines.append("(SAMPLE / SIMULATED DATA - all values are made up)")
+    lines.append("=" * 60)
+    lines.append("")
+    lines.append("SUMMARY")
+    lines.append(f"  Original rows:                     {n_raw}")
+    lines.append(f"  Original columns:                  {df_raw.shape[1]}")
+    lines.append(f"  Missing values detected (before):  {issues['missing_total_before']}")
+    lines.append(f"  Exact duplicate rows found:        {issues['exact_duplicates']}")
+    lines.append(f"  Hidden duplicates (case/spaces):   {issues['hidden_duplicates']}")
+    lines.append(f"  Rows dropped (no ID or Name):      {dropped}")
+    lines.append(f"  Duplicate rows removed:            {removed}")
+    lines.append(f"  Records remaining:                 {len(df_final)}")
+    lines.append(f"  Columns in final data:             {df_final.shape[1]}")
+    lines.append(f"  Missing values remaining:          {int(df_final.isna().sum().sum())}")
+    lines.append(f"  Row check: {n_raw} - {dropped} - {removed} = {n_raw - dropped - removed}")
+    lines.append("")
+    lines.append("COLUMNS WHOSE DATA TYPE CHANGED (before -> after)")
+    for col, type_before, type_after in dtype_changes(df_raw, df_final):
+        lines.append(f"  {col}: {type_before} -> {type_after}")
+    lines.append(f"  New column added: {SCALED_COLUMN} ({df_final[SCALED_COLUMN].dtype})")
+    lines.append("")
+    lines.append(f"FIXES APPLIED ({len(all_fixes)})")
+    for number, fix in enumerate(all_fixes, start=1):
+        lines.append(f"  {number}. {fix}")
+    lines.append("")
+    lines.append("FILES")
+    lines.append("  Cleaned data: outputs/cleaned_data.csv")
+    lines.append("  This report:  outputs/cleaning_report.txt")
+    if raw_unchanged:
+        lines.append("  raw_data.csv: unchanged (same fingerprint and row count)")
+    else:
+        lines.append("  raw_data.csv: WARNING - the file changed, please investigate")
+    lines.append("=" * 60)
+    return lines
+
+
+def save_and_print_report(lines):
+    """Print the report and save it to outputs/cleaning_report.txt."""
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    REPORT_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print()
+    print("=" * 60)
+    print("STEP 6: CLEANING REPORT")
+    print("=" * 60)
+    for line in lines:
+        print(line)
+
+
 def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
+
+    # Fingerprint of the raw file BEFORE anything runs
+    raw_hash_before = file_fingerprint(RAW_FILE)
 
     df_raw = load_data()
     show_overview(df_raw)
     issues = detect_issues(df_raw)
-    df_clean, fixes = clean_basic(df_raw)
-    show_clean_summary(df_clean, fixes)
+    df_clean, fixes1 = clean_basic(df_raw)
+    show_clean_summary(df_clean, fixes1)
     df_filled, fixes2, stats2 = handle_missing_and_duplicates(df_clean)
     show_missing_dup_summary(df_filled, fixes2, stats2)
     df_final, fixes3, stats3 = preprocess(df_filled)
     show_preprocess_summary(df_final, fixes3, stats3)
+
+    # Export, then prove the raw file was not touched
+    export_clean_data(df_final)
+    raw_hash_after = file_fingerprint(RAW_FILE)
+    raw_rows_after = len(load_data())
+    raw_unchanged = (raw_hash_before == raw_hash_after) and (raw_rows_after == len(df_raw))
+
+    # Report
+    all_fixes = fixes1 + fixes2 + fixes3
+    report_lines = build_report(df_raw, df_final, issues, stats2, all_fixes, raw_unchanged)
+    save_and_print_report(report_lines)
+
+    # Confirmations
+    saved_rows = len(pd.read_csv(CLEAN_FILE, encoding="utf-8"))
+    print()
+    print("Cleaned data saved to:", CLEAN_FILE)
+    print("Rows in saved file:", saved_rows)
+    print("Report saved to:", REPORT_FILE)
+    print("raw_data.csv unchanged:", raw_unchanged, "| rows in raw file:", raw_rows_after)
 
 
 if __name__ == "__main__":
