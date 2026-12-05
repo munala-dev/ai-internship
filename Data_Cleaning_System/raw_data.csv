@@ -1,0 +1,41 @@
+Customer_ID,Name,Age,Gender,City,Email,Join_Date,Salary
+C001,Ali Khan,28,M,Lahore,ali.khan@example.com,2024-01-15,"50,000"
+C002,Sara Ahmed,34,Female,karachi,sara.ahmed@example.com,15/01/2024,Rs 65000
+C003,  Usman Tariq ,45,male,LAHORE,usman.tariq@example.com,Jan 15 2024,72000
+C004,Ayesha Malik,29,F,Islamabad,Ayesha.Malik@Example.com,2023-11-02,"58,500"
+C005,Bilal  Hussain,38,Male,  Faisalabad  ,bilal.hussain@example.com,20/03/2023,Rs 80000
+C006,Fatima Noor,,female,Lahore,fatima.noor@example.com,Feb 10 2023,"45,000"
+C007,Hamza Sheikh,31,M,lahore,hamza.sheikh@example.com,2022-07-19,61000
+C008,Zainab Raza,26,F,Karachi,N/A,25/12/2022,"52,000"
+C009,Omar Farooq,-5,Male,Multan,omar.farooq@example.com,Mar 05 2024,Rs 70000
+C010,Hina Qureshi,41,Female,unknown,hina.qureshi@example.com,2021-09-30,"95,000"
+C011,Kamran Akmal,250,male,Rawalpindi,kamran.akmal@example.com,14/06/2023,88000
+C012,Nida Yasir,33,F,  Lahore,nida.yasir@example.com,Aug 22 2022,?
+C013,Tariq Jamil,52,M,Peshawar,tariq.jamil@example.com,2020-05-11,"120,000"
+C014,Sana Mir,27,Female,faisalabad,sana.mir@example.com,30/04/2024,Rs 48000
+C015,Imran Butt,36,Male,LAHORE,imran.butt@example.com,Dec 01 2023,67000
+C016,Mariam Aslam,30,F,Karachi,mariam.aslam@example.com,2023-02-28,"59,000"
+C017,Farhan Saeed,?,M,Islamabad,farhan.saeed@example.com,18/08/2021,Rs 75000
+C018,Rabia Anwar,39,female,Lahore,rabia.anwar@example.com,Oct 17 2022,"83,000"
+C019,Junaid Iqbal,44,Male,Multan,,2022-01-09,92000
+C020,Maryam Shah,25,F,karachi,maryam.shah@example.com,27/09/2024,"41,000"
+C021,Asad Mehmood,35,M,Lahore,asad.mehmood@example.com,Jul 04 2023,Rs 69000
+C022,Laiba Khan,23,Female,   ,laiba.khan@example.com,2024-03-12,"38,000"
+C023,Shahid Afridi,47,male,Peshawar,shahid.afridi@example.com,2019-12-25,110000
+C024,Noor Fatima,32,F,Lahore,noor.fatima@example.com,13/02/2022,"62,500"
+C025,Waqas Ahmed,40,Male,LAHORE,waqas.ahmed@example.com,Nov 30 2021,Rs 78000
+C026,Iqra Bashir,28,,Karachi,iqra.bashir@example.com,2023-06-06,"54,000"
+C027,Danish Ali,37,M,faisalabad,danish.ali@example.com,21/11/2023,85000
+C028,Sidra Khalid,29,Female,Lahore,sidra.khalid@example.com,Apr 18 2024,"57,000"
+C029,  Rizwan  Ali  ,43,male,Islamabad,rizwan.ali@example.com,2020-10-14,Rs 91000
+C030,Amna Riaz,31,F,Multan,amna.riaz@example.com,08/08/2022,"63,000"
+C031,Talha Zubair,34,M,Karachi,talha.zubair@example.com,Jan 29 2023,72500
+C032,N/A,30,Male,Lahore,unknown.person@example.com,2023-04-04,"50,000"
+C033,Komal Rehman,26,Female,Lahore,komal.rehman@example.com,16/05/2024,"46,000"
+C001,  ali khan ,28,M,lahore,ALI.KHAN@example.com,2024-01-15,"50,000"
+C004,AYESHA MALIK,29,f,ISLAMABAD,ayesha.malik@example.com,2023-11-02,"58,500"
+C002,Sara Ahmed,34,Female,karachi,sara.ahmed@example.com,15/01/2024,Rs 65000
+C010,Hina Qureshi,41,Female,unknown,hina.qureshi@example.com,2021-09-30,"95,000"
+C015,Imran Butt,36,Male,LAHORE,imran.butt@example.com,Dec 01 2023,67000
+C020,Maryam Shah,25,F,karachi,maryam.shah@example.com,27/09/2024,"41,000"
+C027,Danish Ali,37,M,faisalabad,danish.ali@example.com,21/11/2023,85000
