@@ -36,6 +36,12 @@ MODE_FILL_COLUMNS = ["City"]                   # filled with the most common val
 UNKNOWN_FILL_COLUMNS = ["Gender", "Email"]     # filled with "Unknown"
 KEY_COLUMNS = ["Customer_ID", "Name"]          # row is dropped if either is missing
 
+# Preprocessing settings
+ALLOWED_GENDERS = ["Male", "Female", "Unknown"]
+CATEGORY_COLUMNS = ["Gender", "City"]
+SCALE_COLUMN = "Salary"
+SCALED_COLUMN = "Salary_Scaled"
+
 
 # ---------------------------------------------------------------
 # Small helper functions
@@ -81,6 +87,15 @@ def parse_dates(series):
         attempt = pd.to_datetime(series, format=fmt, errors="coerce")
         parsed = parsed.fillna(attempt)
     return parsed
+
+
+def min_max_scale(series):
+    """Scale numbers to the range 0 to 1. Safe when all values are equal."""
+    low = series.min()
+    high = series.max()
+    if pd.isna(low) or high == low:
+        return pd.Series(0.0, index=series.index)
+    return (series - low) / (high - low)
 
 
 # ---------------------------------------------------------------
@@ -412,6 +427,79 @@ def show_missing_dup_summary(df, fixes, stats):
     print("Customer_ID all unique:", df["Customer_ID"].is_unique)
 
 
+# ---------------------------------------------------------------
+# Part 5: preprocessing (categories, scaling, final data types)
+# ---------------------------------------------------------------
+def preprocess(df_in):
+    """Make categories consistent, scale Salary, set final data types."""
+    df = df_in.copy()
+    fixes = []
+    stats = {}
+
+    # 1) Gender must be Male, Female or Unknown
+    bad_gender = ~df["Gender"].isin(ALLOWED_GENDERS)
+    n_bad = int(bad_gender.sum())
+    df["Gender"] = df["Gender"].mask(bad_gender, "Unknown")
+    fixes.append("Checked Gender values are only Male/Female/Unknown ("
+                 + str(n_bad) + " value(s) corrected)")
+
+    # 2) Age to whole numbers (no missing values are left at this point)
+    df["Age"] = df["Age"].round().astype(int)
+    fixes.append("Converted Age to whole numbers (integer type)")
+
+    # 3) Round Salary to 2 decimals
+    df[SCALE_COLUMN] = df[SCALE_COLUMN].round(2)
+
+    # 4) Min-max scaling of Salary into a NEW column
+    scaled = min_max_scale(df[SCALE_COLUMN]).round(4)
+    position = df.columns.get_loc(SCALE_COLUMN) + 1
+    df.insert(position, SCALED_COLUMN, scaled)
+    stats["salary_min"] = df[SCALE_COLUMN].min()
+    stats["salary_max"] = df[SCALE_COLUMN].max()
+    fixes.append("Added " + SCALED_COLUMN + " using min-max scaling (0 to 1) from "
+                 + SCALE_COLUMN + " (min " + str(stats["salary_min"])
+                 + ", max " + str(stats["salary_max"]) + ")")
+
+    # 5) Category type for label columns
+    for col in CATEGORY_COLUMNS:
+        df[col] = df[col].astype("category")
+    fixes.append("Converted " + " and ".join(CATEGORY_COLUMNS)
+                 + " to category type")
+
+    return df, fixes, stats
+
+
+def show_preprocess_summary(df, fixes, stats):
+    """Print what preprocess did."""
+    print()
+    print("=" * 60)
+    print("STEP 5: PREPROCESSING")
+    print("=" * 60)
+    print()
+    print("Fixes applied:")
+    for fix in fixes:
+        print(" -", fix)
+    print()
+    print("Gender counts:")
+    print(df["Gender"].value_counts().to_string())
+    print()
+    print("City counts:")
+    print(df["City"].value_counts().to_string())
+    print()
+    print("Salary min:", stats["salary_min"], "| Salary max:", stats["salary_max"])
+    print("Salary_Scaled min:", df[SCALED_COLUMN].min(),
+          "| Salary_Scaled max:", df[SCALED_COLUMN].max())
+    print()
+    print("Final data types:")
+    print(df.dtypes)
+    print()
+    print("First 5 rows of the final dataset:")
+    print(df.head())
+    print()
+    print("Final shape: rows =", df.shape[0], "| columns =", df.shape[1])
+    print("Missing values left:", int(df.isna().sum().sum()))
+
+
 def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -420,8 +508,10 @@ def main():
     issues = detect_issues(df_raw)
     df_clean, fixes = clean_basic(df_raw)
     show_clean_summary(df_clean, fixes)
-    df_final, fixes2, stats = handle_missing_and_duplicates(df_clean)
-    show_missing_dup_summary(df_final, fixes2, stats)
+    df_filled, fixes2, stats2 = handle_missing_and_duplicates(df_clean)
+    show_missing_dup_summary(df_filled, fixes2, stats2)
+    df_final, fixes3, stats3 = preprocess(df_filled)
+    show_preprocess_summary(df_final, fixes3, stats3)
 
 
 if __name__ == "__main__":
