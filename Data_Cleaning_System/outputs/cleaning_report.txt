@@ -49,5 +49,6 @@ FIXES APPLIED (20)
 FILES
   Cleaned data: outputs/cleaned_data.csv
   This report:  outputs/cleaning_report.txt
+  Chart:        outputs/missing_values_comparison.png
   raw_data.csv: unchanged (same fingerprint and row count)
 ============================================================

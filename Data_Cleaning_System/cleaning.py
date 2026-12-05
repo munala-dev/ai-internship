@@ -7,6 +7,10 @@ and salaries are made up for practice.
 import hashlib
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")  # draw to a file only, never open a window
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -18,6 +22,7 @@ RAW_FILE = BASE_DIR / "raw_data.csv"
 OUTPUT_DIR = BASE_DIR / "outputs"
 CLEAN_FILE = OUTPUT_DIR / "cleaned_data.csv"
 REPORT_FILE = OUTPUT_DIR / "cleaning_report.txt"
+CHART_FILE = OUTPUT_DIR / "missing_values_comparison.png"
 
 # Text that really means "missing". Compared in lowercase, after stripping
 # spaces. The empty string "" also covers cells that contain only spaces.
@@ -567,6 +572,7 @@ def build_report(df_raw, df_final, issues, stats, all_fixes, raw_unchanged):
     lines.append("FILES")
     lines.append("  Cleaned data: outputs/cleaned_data.csv")
     lines.append("  This report:  outputs/cleaning_report.txt")
+    lines.append("  Chart:        outputs/missing_values_comparison.png")
     if raw_unchanged:
         lines.append("  raw_data.csv: unchanged (same fingerprint and row count)")
     else:
@@ -587,6 +593,48 @@ def save_and_print_report(lines):
         print(line)
 
 
+# ---------------------------------------------------------------
+# Part 7 (bonus): chart of missing values before vs after
+# ---------------------------------------------------------------
+def save_missing_chart(issues, df_final):
+    """Draw a bar chart (before vs after) and save it as a PNG file."""
+    OUTPUT_DIR.mkdir(exist_ok=True)
+
+    table = issues["missing_by_col_before"]
+    columns = list(table["Column"])
+    before = [int(v) for v in table["Total_missing"]]
+    after = [int(df_final[col].isna().sum()) for col in columns]
+
+    positions = np.arange(len(columns))
+    width = 0.38
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.bar(positions - width / 2, before, width,
+           label="Before cleaning", color="#d9534f")
+    ax.bar(positions + width / 2, after, width,
+           label="After cleaning", color="#5cb85c")
+
+    # Write the number above each bar
+    for x, value in zip(positions - width / 2, before):
+        ax.text(x, value + 0.05, str(value), ha="center", va="bottom")
+    for x, value in zip(positions + width / 2, after):
+        ax.text(x, value + 0.05, str(value), ha="center", va="bottom")
+
+    top = max(before + after + [1])
+    ax.set_ylim(0, top + 1)
+    ax.set_yticks(range(0, top + 2))
+    ax.set_xticks(positions)
+    ax.set_xticklabels(columns, rotation=30, ha="right")
+    ax.set_xlabel("Column")
+    ax.set_ylabel("Number of missing values")
+    ax.set_title("Missing values per column: before vs after cleaning\n"
+                 "(SAMPLE / SIMULATED DATA)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(CHART_FILE, dpi=150)
+    plt.close(fig)
+
+
 def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -603,8 +651,9 @@ def main():
     df_final, fixes3, stats3 = preprocess(df_filled)
     show_preprocess_summary(df_final, fixes3, stats3)
 
-    # Export, then prove the raw file was not touched
+    # Export, chart, then prove the raw file was not touched
     export_clean_data(df_final)
+    save_missing_chart(issues, df_final)
     raw_hash_after = file_fingerprint(RAW_FILE)
     raw_rows_after = len(load_data())
     raw_unchanged = (raw_hash_before == raw_hash_after) and (raw_rows_after == len(df_raw))
@@ -620,6 +669,7 @@ def main():
     print("Cleaned data saved to:", CLEAN_FILE)
     print("Rows in saved file:", saved_rows)
     print("Report saved to:", REPORT_FILE)
+    print("Chart saved to:", CHART_FILE)
     print("raw_data.csv unchanged:", raw_unchanged, "| rows in raw file:", raw_rows_after)
 
 
