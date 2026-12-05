@@ -24,6 +24,18 @@ FAKE_MISSING_TOKENS = ["n/a", "na", "unknown", "?", "", "null", "none", "nan", "
 MIN_AGE = 0
 MAX_AGE = 120
 
+# Date formats found in Join_Date. Each one is tried in turn.
+DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y", "%b %d %Y"]
+
+# Gender spellings and what they become.
+GENDER_MAP = {"m": "Male", "male": "Male", "f": "Female", "female": "Female"}
+
+# How to fill missing values after duplicates are removed.
+NUMERIC_FILL_COLUMNS = ["Age", "Salary"]       # filled with the median
+MODE_FILL_COLUMNS = ["City"]                   # filled with the most common value
+UNKNOWN_FILL_COLUMNS = ["Gender", "Email"]     # filled with "Unknown"
+KEY_COLUMNS = ["Customer_ID", "Name"]          # row is dropped if either is missing
+
 
 # ---------------------------------------------------------------
 # Small helper functions
@@ -36,6 +48,12 @@ def clean_spaces(series):
 def missing_mask(series):
     """True where a cell is empty, only spaces, or fake-missing text."""
     return clean_spaces(series).str.lower().isin(FAKE_MISSING_TOKENS)
+
+
+def count_changed(before, after):
+    """Count cells that differ between two columns (missing == missing)."""
+    both_missing = before.isna() & after.isna()
+    return int(((before != after) & ~both_missing).sum())
 
 
 def missing_table(df):
@@ -54,6 +72,15 @@ def missing_table(df):
             }
         )
     return pd.DataFrame(rows)
+
+
+def parse_dates(series):
+    """Try each known date format; anything that fits none becomes NaT."""
+    parsed = pd.to_datetime(series, format=DATE_FORMATS[0], errors="coerce")
+    for fmt in DATE_FORMATS[1:]:
+        attempt = pd.to_datetime(series, format=fmt, errors="coerce")
+        parsed = parsed.fillna(attempt)
+    return parsed
 
 
 # ---------------------------------------------------------------
@@ -195,12 +222,206 @@ def detect_issues(df_raw):
     return issues
 
 
+# ---------------------------------------------------------------
+# Part 3: clean text, fake-missing values, numbers, dates
+# ---------------------------------------------------------------
+def clean_basic(df_raw):
+    """Return a cleaned copy plus a list of fixes. df_raw is not changed."""
+    df = df_raw.copy()
+    fixes = []
+
+    # 1) Strip and collapse extra spaces in every column
+    changed_cells = 0
+    for col in df.columns:
+        cleaned = clean_spaces(df[col])
+        changed_cells += count_changed(df[col], cleaned)
+        df[col] = cleaned
+    fixes.append("Removed extra spaces (leading, trailing, double) in "
+                 + str(changed_cells) + " cell(s)")
+
+    # 2) Fake-missing text and blank cells become real missing values
+    converted = 0
+    for col in df.columns:
+        mask = missing_mask(df[col])
+        converted += int(mask.sum())
+        df[col] = df[col].mask(mask)
+    fixes.append("Converted " + str(converted)
+                 + " blank / fake-missing cell(s) to real missing values")
+
+    # 3) Age: text to number, impossible ages become missing
+    age_num = pd.to_numeric(df["Age"], errors="coerce")
+    impossible_mask = (age_num < MIN_AGE) | (age_num > MAX_AGE)
+    impossible = int(impossible_mask.sum())
+    df["Age"] = age_num.mask(impossible_mask)
+    fixes.append("Converted Age to numbers; set " + str(impossible)
+                 + " impossible age(s) to missing")
+
+    # 4) Salary: remove "Rs" and commas, then convert to numbers
+    salary_text = df["Salary"].str.replace(r"rs\.?", "", case=False, regex=True)
+    salary_text = salary_text.str.replace(",", "", regex=False)
+    salary_text = salary_text.str.replace(" ", "", regex=False)
+    salary_before_missing = int(df["Salary"].isna().sum())
+    df["Salary"] = pd.to_numeric(salary_text, errors="coerce")
+    salary_failed = int(df["Salary"].isna().sum()) - salary_before_missing
+    fixes.append("Removed 'Rs' and commas from Salary and converted to numbers ("
+                 + str(salary_failed) + " value(s) could not be converted)")
+
+    # 5) Join_Date: parse the three formats into one date type
+    date_before_missing = int(df["Join_Date"].isna().sum())
+    df["Join_Date"] = parse_dates(df["Join_Date"])
+    date_failed = int(df["Join_Date"].isna().sum()) - date_before_missing
+    fixes.append("Parsed Join_Date into one date format ("
+                 + str(date_failed) + " date(s) could not be parsed)")
+
+    # 6) Standardize text (needed so hidden duplicates match later)
+    before = df["Gender"].copy()
+    df["Gender"] = df["Gender"].str.lower().map(GENDER_MAP)
+    unmapped = int(df["Gender"].isna().sum()) - int(before.isna().sum())
+    fixes.append("Standardized Gender to Male/Female ("
+                 + str(count_changed(before, df["Gender"]))
+                 + " cell(s) changed, " + str(unmapped) + " unrecognised)")
+
+    before = df["City"].copy()
+    df["City"] = df["City"].str.title()
+    fixes.append("Standardized City to Title Case ("
+                 + str(count_changed(before, df["City"])) + " cell(s) changed)")
+
+    before = df["Email"].copy()
+    df["Email"] = df["Email"].str.lower()
+    fixes.append("Standardized Email to lowercase ("
+                 + str(count_changed(before, df["Email"])) + " cell(s) changed)")
+
+    before = df["Name"].copy()
+    df["Name"] = df["Name"].str.title()
+    fixes.append("Standardized Name to Title Case ("
+                 + str(count_changed(before, df["Name"])) + " cell(s) changed)")
+
+    return df, fixes
+
+
+def show_clean_summary(df, fixes):
+    """Print what clean_basic did."""
+    print()
+    print("=" * 60)
+    print("STEP 3: CLEAN TEXT, FAKE-MISSING VALUES, NUMBERS, DATES")
+    print("=" * 60)
+    print()
+    print("Fixes applied:")
+    for fix in fixes:
+        print(" -", fix)
+    print()
+    print("Missing values per column now (real missing values):")
+    print(df.isna().sum().to_string())
+    print("Total missing now:", int(df.isna().sum().sum()))
+    print()
+    print("Data types now:")
+    print(df.dtypes)
+    print()
+    print("First 5 rows now:")
+    print(df.head())
+    print()
+    print("Rows:", df.shape[0], "| Columns:", df.shape[1],
+          "(rows are not removed yet)")
+
+
+# ---------------------------------------------------------------
+# Part 4: handle missing values and remove duplicates
+# ---------------------------------------------------------------
+def handle_missing_and_duplicates(df_in):
+    """Drop unusable rows, remove duplicates, fill remaining gaps."""
+    df = df_in.copy()
+    fixes = []
+    stats = {}
+    stats["rows_before"] = len(df)
+
+    # 1) Drop rows where Customer_ID or Name is missing
+    key_missing = df[KEY_COLUMNS].isna().any(axis=1)
+    dropped_key = int(key_missing.sum())
+    df = df.loc[~key_missing].copy()
+    stats["dropped_missing_key"] = dropped_key
+    fixes.append("Dropped " + str(dropped_key)
+                 + " row(s) with missing Customer_ID or Name")
+
+    # 2) Remove duplicates (text is already standardized, so hidden ones match)
+    dup_mask = df.duplicated(keep="first")
+    dups_removed = int(dup_mask.sum())
+    dup_view = df.loc[dup_mask, ["Customer_ID", "Name"]].copy()
+    dup_view.insert(0, "CSV_line", dup_view.index + 2)
+    stats["duplicates_removed"] = dups_removed
+    stats["duplicate_rows"] = dup_view
+    df = df.drop_duplicates(keep="first").copy()
+    df = df.reset_index(drop=True)
+    fixes.append("Removed " + str(dups_removed)
+                 + " duplicate row(s) after standardizing text")
+
+    # 3) Fill numeric columns with the median
+    fill_values = {}
+    for col in NUMERIC_FILL_COLUMNS:
+        n_missing = int(df[col].isna().sum())
+        median_value = df[col].median()
+        if n_missing > 0 and not pd.isna(median_value):
+            df[col] = df[col].fillna(median_value)
+            fill_values[col] = median_value
+            fixes.append("Filled " + str(n_missing) + " missing " + col
+                         + " value(s) with the median (" + str(median_value) + ")")
+
+    # 4) Fill categorical columns with the most common value
+    for col in MODE_FILL_COLUMNS:
+        n_missing = int(df[col].isna().sum())
+        modes = df[col].mode(dropna=True)
+        mode_value = modes.iloc[0] if len(modes) > 0 else "Unknown"
+        if n_missing > 0:
+            df[col] = df[col].fillna(mode_value)
+            fill_values[col] = mode_value
+            fixes.append("Filled " + str(n_missing) + " missing " + col
+                         + " value(s) with the most common value (" + str(mode_value) + ")")
+
+    # 5) Fill other categorical columns with "Unknown"
+    for col in UNKNOWN_FILL_COLUMNS:
+        n_missing = int(df[col].isna().sum())
+        if n_missing > 0:
+            df[col] = df[col].fillna("Unknown")
+            fill_values[col] = "Unknown"
+            fixes.append("Filled " + str(n_missing) + " missing " + col
+                         + " value(s) with 'Unknown'")
+
+    stats["fill_values"] = fill_values
+    stats["rows_after"] = len(df)
+    return df, fixes, stats
+
+
+def show_missing_dup_summary(df, fixes, stats):
+    """Print what handle_missing_and_duplicates did."""
+    print()
+    print("=" * 60)
+    print("STEP 4: HANDLE MISSING VALUES AND DUPLICATES")
+    print("=" * 60)
+    print()
+    print("Fixes applied:")
+    for fix in fixes:
+        print(" -", fix)
+    print()
+    print("Duplicate rows removed (CSV_line = line in raw_data.csv):")
+    print(stats["duplicate_rows"].to_string(index=False))
+    print()
+    print("Rows before:", stats["rows_before"], "| Rows after:", stats["rows_after"])
+    print("Missing values per column now:")
+    print(df.isna().sum().to_string())
+    print("Total missing now:", int(df.isna().sum().sum()))
+    print("Duplicate rows left:", int(df.duplicated().sum()))
+    print("Customer_ID all unique:", df["Customer_ID"].is_unique)
+
+
 def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
 
     df_raw = load_data()
     show_overview(df_raw)
     issues = detect_issues(df_raw)
+    df_clean, fixes = clean_basic(df_raw)
+    show_clean_summary(df_clean, fixes)
+    df_final, fixes2, stats = handle_missing_and_duplicates(df_clean)
+    show_missing_dup_summary(df_final, fixes2, stats)
 
 
 if __name__ == "__main__":
