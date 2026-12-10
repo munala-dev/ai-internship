@@ -1,7 +1,11 @@
-"""Sales Dashboard - Part 2: KPI cards, statistics, group-by, summary."""
+"""Sales Dashboard - Part 3: KPI cards, statistics, and 4 charts."""
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")  # draw charts without opening a window
+import matplotlib.pyplot as plt
 import pandas as pd
+import seaborn as sns
 import streamlit as st
 
 # This MUST be the first Streamlit command in the file
@@ -12,6 +16,9 @@ DATA_FILE = Path(__file__).parent / "sales_data.csv"
 
 # Numeric columns we calculate statistics for
 NUMERIC_COLS = ["Units_Sold", "Unit_Price", "Revenue", "Profit"]
+
+MAX_SLICES = 6  # pie charts with more slices get the small ones grouped as "Other"
+sns.set_theme(style="whitegrid")
 
 
 @st.cache_data
@@ -58,6 +65,91 @@ def group_table(data, group_col):
     return table.sort_values("Total_Revenue", ascending=False).round(2)
 
 
+# ---------- Chart helpers ----------
+def show_fig(fig):
+    """Show a chart in Streamlit, then close it to free memory."""
+    fig.tight_layout()  # stops labels from being cut off
+    st.pyplot(fig)
+    plt.close(fig)
+
+
+def bar_chart(data, group_col):
+    """Bar chart: total revenue for each group."""
+    totals = data.groupby(group_col)["Revenue"].sum().sort_values(ascending=False)
+    if totals.empty:
+        st.info("No revenue data to draw the bar chart.")
+        return
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.bar(totals.index.astype(str), totals.values, color="#4C78A8", label="Total revenue")
+    ax.set_title(f"Revenue by {group_col}")
+    ax.set_xlabel(group_col)
+    ax.set_ylabel("Revenue ($)")
+    ax.tick_params(axis="x", rotation=30)  # rotate crowded labels
+    ax.legend()
+    show_fig(fig)
+
+
+def line_chart(data):
+    """Line chart: total revenue for each month of the year."""
+    dated = data.dropna(subset=["Date"]).copy()
+    if dated.empty:
+        st.info("No valid dates, so the monthly trend cannot be drawn.")
+        return
+    dated["Month"] = dated["Date"].dt.to_period("M")
+    monthly = dated.groupby("Month")["Revenue"].sum().sort_index()  # sorted by date
+    labels = [period.strftime("%b %Y") for period in monthly.index]
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(labels, monthly.values, marker="o", color="#F58518", label="Monthly revenue")
+    ax.set_title("Monthly Revenue Trend")
+    ax.set_xlabel("Month")
+    ax.set_ylabel("Revenue ($)")
+    ax.tick_params(axis="x", rotation=45)
+    ax.legend()
+    show_fig(fig)
+
+
+def pie_chart(data, group_col):
+    """Pie chart: each group's share of total revenue."""
+    totals = data.groupby(group_col)["Revenue"].sum()
+    totals = totals[totals > 0].sort_values(ascending=False)  # pies need positive values
+    if totals.empty:
+        st.info("No positive revenue to draw the pie chart.")
+        return
+    # Too many slices are hard to read: keep the biggest, group the rest as "Other"
+    if len(totals) > MAX_SLICES:
+        top = totals.iloc[: MAX_SLICES - 1]
+        other = pd.Series({"Other": totals.iloc[MAX_SLICES - 1 :].sum()})
+        totals = pd.concat([top, other])
+    fig, ax = plt.subplots(figsize=(6, 4))
+    wedges, _texts, _pcts = ax.pie(
+        totals.values,
+        autopct="%1.1f%%",
+        startangle=90,
+        colors=sns.color_palette("Set2", len(totals)),
+    )
+    ax.set_title(f"Revenue Share by {group_col}")
+    ax.legend(wedges, totals.index.astype(str), title=group_col,
+              loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.axis("equal")  # keeps the pie round
+    show_fig(fig)
+
+
+def histogram(data, column):
+    """Histogram: how the values of one numeric column are spread out."""
+    values = data[column].dropna()
+    if values.empty:
+        st.info(f"Column '{column}' has no values, so no histogram can be drawn.")
+        return
+    fig, ax = plt.subplots(figsize=(6, 4))
+    sns.histplot(values, bins=20, color="#54A24B", ax=ax, label=column)
+    ax.axvline(values.mean(), color="red", linestyle="--", label=f"Mean = {values.mean():,.2f}")
+    ax.set_title(f"Distribution of {column}")
+    ax.set_xlabel(column)
+    ax.set_ylabel("Number of orders")
+    ax.legend()
+    show_fig(fig)
+
+
 # ---------- Title ----------
 st.title("📊 Sales Data Dashboard")
 st.caption("Built with SAMPLE (simulated) data, not real sales.")
@@ -76,6 +168,22 @@ if bad_dates > 0:
 
 # ---------- KPI cards ----------
 show_kpis(df)
+st.divider()
+
+# ---------- Charts (2x2 grid) ----------
+st.subheader("Charts")
+top_left, top_right = st.columns(2)
+bottom_left, bottom_right = st.columns(2)
+
+with top_left:
+    bar_chart(df, "Category")
+with top_right:
+    line_chart(df)
+with bottom_left:
+    pie_chart(df, "Region")
+with bottom_right:
+    histogram(df, "Revenue")
+
 st.divider()
 
 # ---------- Tabs ----------
