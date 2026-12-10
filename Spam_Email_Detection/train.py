@@ -53,7 +53,7 @@ def build_pipeline():
     """TF-IDF turns text into numbers, Naive Bayes learns spam vs ham."""
     return Pipeline([
         ("tfidf", TfidfVectorizer()),
-        ("model", MultinomialNB()),
+        ("model", MultinomialNB(alpha=0.1)),
     ])
 
 
