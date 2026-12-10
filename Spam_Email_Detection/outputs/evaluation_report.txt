@@ -1,0 +1,28 @@
+Spam Detection - Evaluation Report
+==================================
+scikit-learn version: 1.9.1
+Rows after cleaning and removing duplicates: 5129
+Training messages: 4103
+Test messages: 1026
+
+Accuracy: 0.9483
+Baseline accuracy (always say ham): 0.8772
+
+Classification report:
+              precision    recall  f1-score   support
+
+         ham      0.944     1.000     0.971       900
+        spam      1.000     0.579     0.734       126
+
+    accuracy                          0.948      1026
+   macro avg      0.972     0.790     0.853      1026
+weighted avg      0.951     0.948     0.942      1026
+
+Confusion matrix (rows = true, columns = predicted):
+              pred ham   pred spam
+true ham           900           0
+true spam           53          73
+
+Spam caught: 73 of 126
+Spam missed: 53
+Ham wrongly flagged as spam: 0
