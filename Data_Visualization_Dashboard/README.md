@@ -2,7 +2,7 @@
 
 An interactive Streamlit dashboard that loads sales data from a CSV, calculates key statistics and shows interactive charts.
 
-🚀 **Live demo:** _coming soon_
+🚀 **Live demo:** [munala-sales-dashboard.streamlit.app](https://munala-sales-dashboard.streamlit.app)
 
 ![Dashboard overview](screenshots/01_dashboard_full.png)
 
