@@ -2,6 +2,8 @@
 
 A machine learning project that classifies a text message as **Spam** or **Not Spam (Ham)**. It includes a training script, a command-line predictor and a Streamlit web app.
 
+**Live demo:** [munala-spam-detector.streamlit.app](https://munala-spam-detector.streamlit.app/)
+
 ## Overview
 
 The model is trained on the SMS Spam Collection dataset. Text is cleaned lightly, converted to numbers with TF-IDF, and classified with Multinomial Naive Bayes. The whole pipeline is saved in one file, so prediction uses exactly the same vocabulary as training.
